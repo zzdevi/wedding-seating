@@ -1,2 +1,39 @@
-# wedding-seating
-Free wedding seating chart planner
+# Wedding Seating Chart
+
+Free wedding seating chart planner that runs in the browser. No account, no backend, guest data stays in `localStorage`.
+
+## Features
+
+- Add guests by hand, paste a list, or import CSV
+- Groups/families, meals, notes, and must-sit-together / must-not-sit-together rules
+- Round and rectangular tables on a visual floor plan with drag-and-drop
+- Auto-arrange that respects families, rules, and capacity, with violations listed
+- Autosave, JSON import/export, CSV export, and a printable chart plus per-table lists
+- English and Russian UI
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+```bash
+npm test
+npm run build
+npm run preview
+```
+
+## Monetization placeholders
+
+Edit the URLs in `src/config.ts`:
+
+- `BUY_ME_A_COFFEE_URL`
+- `GITHUB_SPONSORS_URL`
+- `GUMROAD_PRO_URL`
+
+Donations are the core support channel. Pro (place cards, premium templates) is an optional add-on and is marked coming soon.
+
+## License
+
+MIT

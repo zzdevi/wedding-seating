@@ -1,6 +1,6 @@
 import { autoArrange, findViolations } from './arrange';
 import { addParsedGuests, addRule, addTable, createEmptyChart, guestName } from './chart';
-import { BUY_ME_A_COFFEE_URL, GITHUB_SPONSORS_URL, GUMROAD_PRO_URL } from './config';
+import { BUY_ME_A_COFFEE_URL, GITHUB_SPONSORS_URL, GUMROAD_PRO_URL, KO_FI_URL } from './config';
 import { t, type MessageKey } from './i18n';
 import { parseCsvGuests, parsePastedGuests } from './parse';
 import { createSampleChart } from './sample';
@@ -202,14 +202,15 @@ function render(root: HTMLElement): void {
         <h2>${escapeHtml(t(locale, 'donateTitle'))}</h2>
         <p>${escapeHtml(t(locale, 'donateBody'))}</p>
         <div class="row">
-          <a class="btn primary" href="${BUY_ME_A_COFFEE_URL}" rel="noopener noreferrer" target="_blank">${escapeHtml(t(locale, 'donateCoffee'))}</a>
-          <a class="btn" href="${GITHUB_SPONSORS_URL}" rel="noopener noreferrer" target="_blank">${escapeHtml(t(locale, 'donateGithub'))}</a>
+          ${supportLink(KO_FI_URL, t(locale, 'donateKofi'), true)}
+          ${supportLink(BUY_ME_A_COFFEE_URL, t(locale, 'donateCoffee'))}
+          ${supportLink(GITHUB_SPONSORS_URL, t(locale, 'donateGithub'))}
         </div>
       </article>
       <article class="pro">
         <h2>${escapeHtml(t(locale, 'proTitle'))}</h2>
         <p>${escapeHtml(t(locale, 'proBody'))}</p>
-        <a class="btn" href="${GUMROAD_PRO_URL}" rel="noopener noreferrer" target="_blank">${escapeHtml(t(locale, 'proCta'))}</a>
+        ${supportLink(GUMROAD_PRO_URL, t(locale, 'proCta'))}
       </article>
     </section>
   `;
@@ -596,6 +597,12 @@ function applyStaticCopy(locale: Locale): void {
     const key = node.dataset.i18n as MessageKey | undefined;
     if (key) node.textContent = t(locale, key);
   });
+}
+
+function supportLink(url: string, label: string, primary = false): string {
+  const href = url.trim();
+  if (!href) return '';
+  return `<a class="btn${primary ? ' primary' : ''}" href="${escapeHtml(href)}" rel="noopener noreferrer" target="_blank">${escapeHtml(label)}</a>`;
 }
 
 function download(filename: string, content: string, type: string): void {

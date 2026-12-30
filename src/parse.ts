@@ -4,6 +4,7 @@ const NAME_KEYS = ['name', 'guest', 'guest name', 'full name'];
 const GROUP_KEYS = ['group', 'family', 'household', 'party'];
 const MEAL_KEYS = ['meal', 'diet', 'dietary', 'menu'];
 const NOTES_KEYS = ['notes', 'note', 'comment', 'comments'];
+const TABLE_KEYS = ['table', 'table name', 'seating'];
 const TOGETHER_KEYS = ['must_sit_with', 'together', 'sit_with', 'must sit with'];
 const APART_KEYS = ['must_not_sit_with', 'apart', 'avoid', 'must not sit with'];
 
@@ -17,7 +18,9 @@ export function parsePastedGuests(text: string): ParsedGuest[] {
 }
 
 export function parseCsvGuests(text: string): { guests: ParsedGuest[]; rules: ParsedRule[] } {
-  const rows = parseCsv(text).filter((row) => row.some((cell) => cell.trim()));
+  const cleaned = text.replace(/^\ufeff/, '');
+  const delimiter = detectDelimiter(cleaned);
+  const rows = parseCsv(cleaned, delimiter).filter((row) => row.some((cell) => cell.trim()));
   if (rows.length === 0) return { guests: [], rules: [] };
 
   const header = rows[0].map((cell) => cell.trim().toLowerCase());
@@ -29,10 +32,11 @@ export function parseCsvGuests(text: string): { guests: ParsedGuest[]; rules: Pa
         group: findColumn(header, GROUP_KEYS, -1),
         meal: findColumn(header, MEAL_KEYS, -1),
         notes: findColumn(header, NOTES_KEYS, -1),
+        table: findColumn(header, TABLE_KEYS, -1),
         together: findColumn(header, TOGETHER_KEYS, -1),
         apart: findColumn(header, APART_KEYS, -1),
       }
-    : { name: 0, group: 1, meal: 2, notes: 3, together: 4, apart: 5 };
+    : { name: 0, group: 1, meal: 2, notes: 3, table: 4, together: 5, apart: 6 };
 
   const guests: ParsedGuest[] = [];
   const rules: ParsedRule[] = [];
@@ -46,6 +50,7 @@ export function parseCsvGuests(text: string): { guests: ParsedGuest[]; rules: Pa
       group: cell(row, index.group),
       meal: cell(row, index.meal),
       notes: cell(row, index.notes),
+      table: cell(row, index.table),
     });
     addNamedRules(rules, seenRules, 'together', name, cell(row, index.together));
     addNamedRules(rules, seenRules, 'apart', name, cell(row, index.apart));
@@ -55,7 +60,7 @@ export function parseCsvGuests(text: string): { guests: ParsedGuest[]; rules: Pa
 }
 
 function parseGuestLine(line: string): ParsedGuest {
-  const separator = line.includes('|') ? '|' : line.includes('\t') ? '\t' : line.includes(',') ? ',' : '';
+  const separator = line.includes('|') ? '|' : line.includes('\t') ? '\t' : '';
   if (!separator) {
     return { name: line, group: '', meal: '', notes: '' };
   }
@@ -64,8 +69,15 @@ function parseGuestLine(line: string): ParsedGuest {
     name: parts[0] ?? '',
     group: parts[1] ?? '',
     meal: parts[2] ?? '',
-    notes: parts.slice(3).join(separator === ',' ? ', ' : ' | '),
+    notes: parts.slice(3).join(' | '),
   };
+}
+
+function detectDelimiter(text: string): ',' | ';' {
+  const first = text.split(/\r?\n/).find((line) => line.trim()) ?? '';
+  const commas = (first.match(/,/g) ?? []).length;
+  const semis = (first.match(/;/g) ?? []).length;
+  return semis > commas ? ';' : ',';
 }
 
 function addNamedRules(
@@ -96,7 +108,7 @@ function cell(row: string[], index: number): string {
   return (row[index] ?? '').trim();
 }
 
-function parseCsv(text: string): string[][] {
+function parseCsv(text: string, delimiter: ',' | ';'): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let current = '';
@@ -118,7 +130,7 @@ function parseCsv(text: string): string[][] {
     }
     if (char === '"') {
       inQuotes = true;
-    } else if (char === ',') {
+    } else if (char === delimiter) {
       row.push(current);
       current = '';
     } else if (char === '\n') {

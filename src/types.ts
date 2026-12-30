@@ -1,7 +1,7 @@
 export type Locale = 'en' | 'ru';
 export type TableShape = 'round' | 'rect';
 export type RuleKind = 'together' | 'apart';
-export type ViolationKind = 'together' | 'apart' | 'capacity' | 'unseated';
+export type ViolationKind = 'together' | 'apart' | 'capacity' | 'unseated' | 'family';
 
 export interface Guest {
   id: string;
@@ -41,6 +41,7 @@ export interface ParsedGuest {
   group: string;
   meal: string;
   notes: string;
+  table?: string;
 }
 
 export interface ParsedRule {

@@ -5,8 +5,8 @@ export function createSampleChart(locale: ChartState['locale'] = 'en'): ChartSta
   const tables: Table[] = [
     { id: 't_head', name: locale === 'ru' ? 'Стол молодожёнов' : 'Head table', shape: 'rect', capacity: 8, x: 3, y: 3 },
     { id: 't_garden', name: locale === 'ru' ? 'Сад' : 'Garden', shape: 'round', capacity: 8, x: 51, y: 3 },
-    { id: 't_oak', name: locale === 'ru' ? 'Дуб' : 'Oak', shape: 'round', capacity: 8, x: 3, y: 50 },
-    { id: 't_willow', name: locale === 'ru' ? 'Ива' : 'Willow', shape: 'round', capacity: 6, x: 51, y: 50 },
+    { id: 't_oak', name: locale === 'ru' ? 'Дуб' : 'Oak', shape: 'round', capacity: 8, x: 3, y: 52 },
+    { id: 't_willow', name: locale === 'ru' ? 'Ива' : 'Willow', shape: 'round', capacity: 6, x: 51, y: 52 },
   ];
 
   const people: Array<Omit<Guest, 'id' | 'tableId'>> =

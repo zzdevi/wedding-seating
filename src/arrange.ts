@@ -47,6 +47,23 @@ export function findViolations(state: ChartState): Violation[] {
     }
   }
 
+  const families = new Map<string, Guest[]>();
+  for (const guest of state.guests) {
+    const key = guest.group.trim().toLowerCase();
+    if (!key) continue;
+    const list = families.get(key) ?? [];
+    list.push(guest);
+    families.set(key, list);
+  }
+  for (const members of families.values()) {
+    if (members.length < 2) continue;
+    const seatedTables = new Set(members.map((guest) => guest.tableId).filter(Boolean));
+    const hasUnseated = members.some((guest) => !guest.tableId);
+    if (seatedTables.size > 1 || (seatedTables.size === 1 && hasUnseated)) {
+      violations.push({ kind: 'family', guestIds: members.map((guest) => guest.id) });
+    }
+  }
+
   return violations;
 }
 

@@ -23,6 +23,12 @@ describe('parsePastedGuests', () => {
     const guests = parsePastedGuests('  \n  Sam  \n\n');
     expect(guests.map((g) => g.name)).toEqual(['Sam']);
   });
+
+  test('keeps comma names intact when the line is not pipe-separated', () => {
+    const guests = parsePastedGuests('Smith, John\nМария Иванова');
+    expect(guests.map((g) => g.name)).toEqual(['Smith, John', 'Мария Иванова']);
+    expect(guests[0].group).toBe('');
+  });
 });
 
 describe('parseCsvGuests', () => {
@@ -63,6 +69,26 @@ describe('parseCsvGuests', () => {
       name: 'Priya Shah',
       group: 'Shah',
       meal: 'vegan',
+    });
+  });
+
+  test('strips a UTF-8 BOM and reads table assignments', () => {
+    const csv = '\ufeffname,group,table\nAda Lovelace,Byron,Garden\n';
+    const result = parseCsvGuests(csv);
+    expect(result.guests[0]).toMatchObject({
+      name: 'Ada Lovelace',
+      group: 'Byron',
+      table: 'Garden',
+    });
+  });
+
+  test('accepts semicolon-separated CSV from spreadsheet exports', () => {
+    const csv = 'name;group;meal\nAda Lovelace;Byron;fish\n';
+    const result = parseCsvGuests(csv);
+    expect(result.guests[0]).toMatchObject({
+      name: 'Ada Lovelace',
+      group: 'Byron',
+      meal: 'fish',
     });
   });
 });

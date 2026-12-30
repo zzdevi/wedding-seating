@@ -116,6 +116,15 @@ describe('autoArrange', () => {
     expect(ada?.tableId).not.toBe(alan?.tableId);
   });
 
+  test('leaves extra guests unseated when there are no tables', () => {
+    const state = chart({
+      guests: [guest({ id: 'a', name: 'Ada' }), guest({ id: 'b', name: 'Alan' })],
+    });
+    const next = autoArrange(state);
+    expect(next.guests.every((g) => g.tableId === null)).toBe(true);
+    expect(findViolations(next).map((v) => v.kind)).toContain('unseated');
+  });
+
   test('never overfills a table', () => {
     const state = chart({
       guests: [
@@ -152,5 +161,16 @@ describe('findViolations', () => {
 
     const kinds = findViolations(state).map((v) => v.kind).sort();
     expect(kinds).toEqual(['apart', 'capacity', 'together', 'unseated']);
+  });
+
+  test('reports a family split across tables', () => {
+    const state = chart({
+      guests: [
+        guest({ id: 'a', name: 'Ann', group: 'Lee', tableId: 't1' }),
+        guest({ id: 'b', name: 'Ben', group: 'Lee', tableId: 't2' }),
+      ],
+      tables: [table({ id: 't1', name: 'One' }), table({ id: 't2', name: 'Two' })],
+    });
+    expect(findViolations(state).map((v) => v.kind)).toContain('family');
   });
 });

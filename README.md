@@ -1,5 +1,7 @@
 # Wedding Seating Chart
 
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
+
 Free wedding seating chart planner that runs in the browser. No account, no backend, guest data stays in `localStorage`.
 
 ## Features

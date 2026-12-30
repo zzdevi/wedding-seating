@@ -1,15 +1,18 @@
 import { autoArrange, findViolations } from './arrange';
-import { addParsedGuests, addRule, addTable, createEmptyChart, guestName, parseCapacity, ruleProblem } from './chart';
+import { addParsedGuests, adoptLocale, addRule, addTable, createEmptyChart, guestName, parseCapacity, ruleProblem } from './chart';
 import { BUY_ME_A_COFFEE_URL, GITHUB_SPONSORS_URL, DONATE_URL, PAYMENT_SCHEDULE_URL, WEDDING_PLANNER_URL } from './config';
+import { escapeHtml } from './html';
 import { t, type MessageKey } from './i18n';
+import { pageLocale } from './languages';
 import { parseCsvGuests, parsePastedGuests } from './parse';
 import { guestMatchesQuery } from './search';
 import { pageTitle } from './title';
 import { createSampleChart } from './sample';
 import { exportChartCsv, loadChart, parseChartJson, saveChart, serializeChart } from './storage';
+import { bindLanguageSwitcher, languageSwitcher } from './switcher';
 import type { ChartState, Guest, Locale, Table, Violation } from './types';
 
-let state: ChartState = loadChart() ?? createEmptyChart('en');
+let state: ChartState;
 let query = '';
 let editingGuestId: string | null = null;
 let editingTableId: string | null = null;
@@ -19,8 +22,23 @@ let dragGhost: HTMLElement | null = null;
 let dragTable: { id: string; dx: number; dy: number } | null = null;
 const undoStack: ChartState[] = [];
 
+function openSaved(): void {
+  const locale = pageLocale();
+  const saved = loadChart();
+  state = saved ? adoptLocale(saved, locale) : createEmptyChart(locale);
+}
+
 export function startApp(root: HTMLElement): void {
+  openSaved();
   render(root);
+  bindLanguageSwitcher();
+  // Going back from another language restores this page with an old chart in memory.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    undoStack.length = 0;
+    openSaved();
+    render(root);
+  });
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
@@ -47,9 +65,7 @@ function setState(next: ChartState, root: HTMLElement, trackUndo = true, keepSta
 
 function render(root: HTMLElement): void {
   const locale = state.locale;
-  document.documentElement.lang = locale;
   document.title = pageTitle(locale, state.eventName);
-  applyStaticCopy(locale);
 
   const violations = findViolations(state);
   const unassignedAll = state.guests.filter((guest) => !guest.tableId);
@@ -67,13 +83,7 @@ function render(root: HTMLElement): void {
         </div>
       </div>
       <div class="topbar-actions">
-        <label class="locale">
-          <span>${escapeHtml(t(locale, 'language'))}</span>
-          <select data-action="locale" aria-label="${escapeHtml(t(locale, 'language'))}">
-            <option value="en" ${locale === 'en' ? 'selected' : ''}>${escapeHtml(t(locale, 'english'))}</option>
-            <option value="ru" ${locale === 'ru' ? 'selected' : ''}>${escapeHtml(t(locale, 'russian'))}</option>
-          </select>
-        </label>
+        ${languageSwitcher(import.meta.env.BASE_URL, locale, t(locale, 'language'))}
         <button type="button" class="btn ghost" data-action="print">${escapeHtml(t(locale, 'print'))}</button>
       </div>
     </header>
@@ -246,11 +256,6 @@ function render(root: HTMLElement): void {
 }
 
 function bind(root: HTMLElement): void {
-  root.querySelector<HTMLSelectElement>('[data-action="locale"]')?.addEventListener('change', (event) => {
-    const locale = (event.target as HTMLSelectElement).value as Locale;
-    setState({ ...state, locale }, root, false);
-  });
-
   root.querySelector('[data-action="print"]')?.addEventListener('click', () => window.print());
   root.querySelector('[data-action="undo"]')?.addEventListener('click', () => {
     const previous = undoStack.pop();
@@ -305,7 +310,7 @@ function bind(root: HTMLElement): void {
     input.value = '';
     if (!file) return;
     try {
-      const next = parseChartJson(await file.text());
+      const next = adoptLocale(parseChartJson(await file.text()), state.locale);
       if ((state.guests.length || state.tables.length) && !window.confirm(t(state.locale, 'confirmImport'))) return;
       status = null;
       setState(next, root);
@@ -816,13 +821,6 @@ function countLabel(locale: Locale, kind: 'guest' | 'table', count: number): str
   return count === 1 ? t(locale, 'tablesCountOne') : t(locale, 'tablesCount', { count });
 }
 
-function applyStaticCopy(locale: Locale): void {
-  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((node) => {
-    const key = node.dataset.i18n as MessageKey | undefined;
-    if (key) node.textContent = t(locale, key);
-  });
-}
-
 function supportLink(url: string, label: string, primary = false): string {
   const href = url.trim();
   if (!href) return '';
@@ -837,15 +835,6 @@ function download(filename: string, content: string, type: string): void {
   link.download = filename;
   link.click();
   URL.revokeObjectURL(url);
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }
 
 function clamp(value: number, min: number, max: number): number {

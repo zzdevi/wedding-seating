@@ -11,7 +11,7 @@ Free wedding seating chart planner that runs in the browser. No account, no back
 - Round and rectangular tables on a visual floor plan with drag-and-drop
 - Auto-arrange that respects families, rules, and capacity, with violations listed
 - Autosave, JSON import/export, CSV export, and a printable chart plus per-table lists
-- English and Russian UI
+- 12 languages, each with its own page
 
 ## Run locally
 
@@ -25,6 +25,17 @@ npm test
 npm run build
 npm run preview
 ```
+
+## Languages
+
+12 languages: English at the base URL, the others at `/<code>/` (`ru es de fr pt it pl tr zh ja ko`). The page decides the language; saved data is shared between them. Texts are in `src/locales/<code>.json`, and every file needs the same keys as `en.json`.
+
+```bash
+node scripts/sync-locales.mjs <folder with the JSON files>  # copy new translations
+node scripts/localize.ts                                    # rewrite public/sitemap.xml (Node 22.18+)
+```
+
+`npm run build` writes a translated static page for every language, with its own title, canonical, `hreflang` links and structured data. It stops if a language file is missing. Site address, links and sitemap date are in `scripts/site.ts`.
 
 ## GitHub Pages
 

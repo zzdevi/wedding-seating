@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-locale="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,6 +12,7 @@
     <link rel="canonical" href="https://zzdevi.ru/wedding-seating/" />
     <meta property="og:url" content="https://zzdevi.ru/wedding-seating/" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Wedding Seating Chart" />
     <meta
       property="og:description"
@@ -40,41 +41,27 @@
         "description": "Free wedding seating chart planner that runs in the browser with no sign-up."
       }
     </script>
+    <!-- The build fills the questions from src/locales and adds hreflang links. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Is this wedding seating chart planner free?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. You can add guests, build tables, auto-arrange seats, and print the chart without an account or subscription."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Where is my guest list stored?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Only in this browser, using localStorage. Export JSON if you want a backup or to move to another device."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I import a spreadsheet?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Import a CSV with guest names and optional group, meal, notes, and together/apart columns."
-            }
-          }
-        ]
+        "mainEntity": []
       }
     </script>
   </head>
   <body>
     <div id="app">
+      <header class="topbar no-print">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <strong data-i18n="appName">Wedding Seating Chart</strong>
+            <p data-i18n="privacy">No sign-up. Guest data never leaves this device unless you export it.</p>
+          </div>
+        </div>
+        <div class="topbar-actions"><!--language-switcher--></div>
+      </header>
       <section class="hero">
         <h1>Wedding Seating Chart</h1>
         <p class="lede">A free seating chart planner that stays in your browser.</p>

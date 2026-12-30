@@ -1,68 +1,42 @@
 import { createId } from './ids';
+import { t } from './i18n';
 import type { ChartState, Guest, SeatRule, Table } from './types';
 
 export function createSampleChart(locale: ChartState['locale'] = 'en'): ChartState {
+  const ru = locale === 'ru';
   const tables: Table[] = [
-    { id: 't_head', name: locale === 'ru' ? 'Стол молодожёнов' : 'Head table', shape: 'rect', capacity: 8, x: 3, y: 3 },
-    { id: 't_garden', name: locale === 'ru' ? 'Сад' : 'Garden', shape: 'round', capacity: 8, x: 51, y: 3 },
-    { id: 't_oak', name: locale === 'ru' ? 'Дуб' : 'Oak', shape: 'round', capacity: 8, x: 3, y: 52 },
-    { id: 't_willow', name: locale === 'ru' ? 'Ива' : 'Willow', shape: 'round', capacity: 6, x: 51, y: 52 },
+    { id: 't_head', name: t(locale, 'sampleHead'), shape: 'rect', capacity: 8, x: 3, y: 3 },
+    { id: 't_garden', name: t(locale, 'sampleGarden'), shape: 'round', capacity: 8, x: 51, y: 3 },
+    { id: 't_oak', name: t(locale, 'sampleOak'), shape: 'round', capacity: 8, x: 3, y: 52 },
+    { id: 't_willow', name: t(locale, 'sampleWillow'), shape: 'round', capacity: 6, x: 51, y: 52 },
   ];
 
-  const people: Array<Omit<Guest, 'id' | 'tableId'>> =
-    locale === 'ru'
-      ? [
-          { name: 'Майя Чен', group: 'Молодожёны', meal: 'рыба', notes: '' },
-          { name: 'Джордан Ли', group: 'Молодожёны', meal: 'курица', notes: '' },
-          { name: 'Лин Чен', group: 'Чен', meal: 'вегетарианское', notes: 'без орехов' },
-          { name: 'Вэй Чен', group: 'Чен', meal: 'рыба', notes: '' },
-          { name: 'Анна Чен', group: 'Чен', meal: 'курица', notes: '' },
-          { name: 'Роберт Ли', group: 'Ли', meal: 'говядина', notes: '' },
-          { name: 'Сьюзан Ли', group: 'Ли', meal: 'рыба', notes: '' },
-          { name: 'Кевин Ли', group: 'Ли', meal: 'курица', notes: '' },
-          { name: 'Прия Шах', group: 'Шах', meal: 'веганское', notes: '' },
-          { name: 'Амар Шах', group: 'Шах', meal: 'вегетарианское', notes: '' },
-          { name: 'Нора Шах', group: 'Шах', meal: 'веганское', notes: '' },
-          { name: 'Елена Иванова', group: 'Друзья', meal: 'рыба', notes: '' },
-          { name: 'Марк Петров', group: 'Друзья', meal: 'говядина', notes: 'без глютена' },
-          { name: 'София Ким', group: 'Коллеги', meal: 'курица', notes: '' },
-          { name: 'Давид Ким', group: 'Коллеги', meal: 'курица', notes: '' },
-          { name: 'Омар Хасан', group: 'Коллеги', meal: 'халяль', notes: '' },
-          { name: 'Лейла Хасан', group: 'Коллеги', meal: 'халяль', notes: '' },
-          { name: 'Крис Новак', group: 'Друзья', meal: 'говядина', notes: '' },
-          { name: 'Джун Парк', group: 'Друзья', meal: 'рыба', notes: '' },
-          { name: 'Ханна Берг', group: '', meal: 'вегетарианское', notes: '' },
-          { name: 'Лука Росси', group: '', meal: 'курица', notes: '' },
-          { name: 'Мия Андерсон', group: 'Андерсон', meal: 'рыба', notes: '' },
-          { name: 'Пол Андерсон', group: 'Андерсон', meal: 'говядина', notes: '' },
-          { name: 'Ирис Андерсон', group: 'Андерсон', meal: 'курица', notes: 'детское меню' },
-        ]
-      : [
-          { name: 'Maya Chen', group: 'Couple', meal: 'fish', notes: '' },
-          { name: 'Jordan Lee', group: 'Couple', meal: 'chicken', notes: '' },
-          { name: 'Lin Chen', group: 'Chen', meal: 'vegetarian', notes: 'nut allergy' },
-          { name: 'Wei Chen', group: 'Chen', meal: 'fish', notes: '' },
-          { name: 'Anna Chen', group: 'Chen', meal: 'chicken', notes: '' },
-          { name: 'Robert Lee', group: 'Lee', meal: 'beef', notes: '' },
-          { name: 'Susan Lee', group: 'Lee', meal: 'fish', notes: '' },
-          { name: 'Kevin Lee', group: 'Lee', meal: 'chicken', notes: '' },
-          { name: 'Priya Shah', group: 'Shah', meal: 'vegan', notes: '' },
-          { name: 'Amar Shah', group: 'Shah', meal: 'vegetarian', notes: '' },
-          { name: 'Nora Shah', group: 'Shah', meal: 'vegan', notes: '' },
-          { name: 'Elena Ivanova', group: 'Friends', meal: 'fish', notes: '' },
-          { name: 'Mark Petrov', group: 'Friends', meal: 'beef', notes: 'gluten-free' },
-          { name: 'Sofia Kim', group: 'Colleagues', meal: 'chicken', notes: '' },
-          { name: 'David Kim', group: 'Colleagues', meal: 'chicken', notes: '' },
-          { name: 'Omar Hassan', group: 'Colleagues', meal: 'halal', notes: '' },
-          { name: 'Layla Hassan', group: 'Colleagues', meal: 'halal', notes: '' },
-          { name: 'Chris Novak', group: 'Friends', meal: 'beef', notes: '' },
-          { name: 'June Park', group: 'Friends', meal: 'fish', notes: '' },
-          { name: 'Hannah Berg', group: '', meal: 'vegetarian', notes: '' },
-          { name: 'Luca Rossi', group: '', meal: 'chicken', notes: '' },
-          { name: 'Mia Anderson', group: 'Anderson', meal: 'fish', notes: '' },
-          { name: 'Paul Anderson', group: 'Anderson', meal: 'beef', notes: '' },
-          { name: 'Iris Anderson', group: 'Anderson', meal: 'chicken', notes: 'kids meal' },
-        ];
+  const people: Array<Omit<Guest, 'id' | 'tableId'>> = [
+    { name: ru ? 'Майя Чен' : 'Maya Chen', group: t(locale, 'groupCouple'), meal: t(locale, 'mealFish'), notes: '' },
+    { name: ru ? 'Джордан Ли' : 'Jordan Lee', group: t(locale, 'groupCouple'), meal: t(locale, 'mealChicken'), notes: '' },
+    { name: ru ? 'Лин Чен' : 'Lin Chen', group: ru ? 'Чен' : 'Chen', meal: t(locale, 'mealVegetarian'), notes: t(locale, 'noteNuts') },
+    { name: ru ? 'Вэй Чен' : 'Wei Chen', group: ru ? 'Чен' : 'Chen', meal: t(locale, 'mealFish'), notes: '' },
+    { name: ru ? 'Анна Чен' : 'Anna Chen', group: ru ? 'Чен' : 'Chen', meal: t(locale, 'mealChicken'), notes: '' },
+    { name: ru ? 'Роберт Ли' : 'Robert Lee', group: ru ? 'Ли' : 'Lee', meal: t(locale, 'mealBeef'), notes: '' },
+    { name: ru ? 'Сьюзан Ли' : 'Susan Lee', group: ru ? 'Ли' : 'Lee', meal: t(locale, 'mealFish'), notes: '' },
+    { name: ru ? 'Кевин Ли' : 'Kevin Lee', group: ru ? 'Ли' : 'Lee', meal: t(locale, 'mealChicken'), notes: '' },
+    { name: ru ? 'Прия Шах' : 'Priya Shah', group: ru ? 'Шах' : 'Shah', meal: t(locale, 'mealVegan'), notes: '' },
+    { name: ru ? 'Амар Шах' : 'Amar Shah', group: ru ? 'Шах' : 'Shah', meal: t(locale, 'mealVegetarian'), notes: '' },
+    { name: ru ? 'Нора Шах' : 'Nora Shah', group: ru ? 'Шах' : 'Shah', meal: t(locale, 'mealVegan'), notes: '' },
+    { name: ru ? 'Елена Иванова' : 'Elena Ivanova', group: t(locale, 'groupFriends'), meal: t(locale, 'mealFish'), notes: '' },
+    { name: ru ? 'Марк Петров' : 'Mark Petrov', group: t(locale, 'groupFriends'), meal: t(locale, 'mealBeef'), notes: t(locale, 'noteGluten') },
+    { name: ru ? 'София Ким' : 'Sofia Kim', group: t(locale, 'groupColleagues'), meal: t(locale, 'mealChicken'), notes: '' },
+    { name: ru ? 'Давид Ким' : 'David Kim', group: t(locale, 'groupColleagues'), meal: t(locale, 'mealChicken'), notes: '' },
+    { name: ru ? 'Омар Хасан' : 'Omar Hassan', group: t(locale, 'groupColleagues'), meal: t(locale, 'mealHalal'), notes: '' },
+    { name: ru ? 'Лейла Хасан' : 'Layla Hassan', group: t(locale, 'groupColleagues'), meal: t(locale, 'mealHalal'), notes: '' },
+    { name: ru ? 'Крис Новак' : 'Chris Novak', group: t(locale, 'groupFriends'), meal: t(locale, 'mealBeef'), notes: '' },
+    { name: ru ? 'Джун Парк' : 'June Park', group: t(locale, 'groupFriends'), meal: t(locale, 'mealFish'), notes: '' },
+    { name: ru ? 'Ханна Берг' : 'Hannah Berg', group: '', meal: t(locale, 'mealVegetarian'), notes: '' },
+    { name: ru ? 'Лука Росси' : 'Luca Rossi', group: '', meal: t(locale, 'mealChicken'), notes: '' },
+    { name: ru ? 'Мия Андерсон' : 'Mia Anderson', group: ru ? 'Андерсон' : 'Anderson', meal: t(locale, 'mealFish'), notes: '' },
+    { name: ru ? 'Пол Андерсон' : 'Paul Anderson', group: ru ? 'Андерсон' : 'Anderson', meal: t(locale, 'mealBeef'), notes: '' },
+    { name: ru ? 'Ирис Андерсон' : 'Iris Anderson', group: ru ? 'Андерсон' : 'Anderson', meal: t(locale, 'mealChicken'), notes: t(locale, 'noteKids') },
+  ];
 
   const guests: Guest[] = people.map((person) => ({
     ...person,
@@ -70,22 +44,14 @@ export function createSampleChart(locale: ChartState['locale'] = 'en'): ChartSta
     tableId: null,
   }));
 
-  const byName = new Map(guests.map((guest) => [guest.name, guest.id]));
-  const pair = (a: string, b: string): [string, string] => [byName.get(a) ?? '', byName.get(b) ?? ''];
-
-  const togetherA = locale === 'ru' ? 'Елена Иванова' : 'Elena Ivanova';
-  const togetherB = locale === 'ru' ? 'Марк Петров' : 'Mark Petrov';
-  const apartA = locale === 'ru' ? 'Крис Новак' : 'Chris Novak';
-  const apartB = locale === 'ru' ? 'Ханна Берг' : 'Hannah Berg';
-
   const rules: SeatRule[] = [
-    { id: createId('r'), kind: 'together', guestIds: pair(togetherA, togetherB) },
-    { id: createId('r'), kind: 'apart', guestIds: pair(apartA, apartB) },
+    { id: createId('r'), kind: 'together', guestIds: [guests[11].id, guests[12].id] },
+    { id: createId('r'), kind: 'apart', guestIds: [guests[17].id, guests[19].id] },
   ];
 
   return {
     version: 1,
-    eventName: locale === 'ru' ? 'Свадьба Майи и Джордана' : 'Maya & Jordan',
+    eventName: t(locale, 'sampleEvent'),
     locale,
     guests,
     tables,

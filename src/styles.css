@@ -52,7 +52,7 @@ a { color: var(--rose-dark); }
 .brand p, .hint, .counts, .lede, .empty { color: var(--muted); }
 .brand p, .hint, .counts { margin: 0; font-size: 0.92rem; }
 .brand-mark {
-  width: 38px; height: 38px; border-radius: 50%;
+  flex: none; width: 38px; height: 38px; border-radius: 50%;
   border: 2px solid var(--rose);
   background:
     radial-gradient(circle at 50% 18%, var(--sage) 0 3px, transparent 4px),
@@ -62,8 +62,54 @@ a { color: var(--rose-dark); }
     radial-gradient(circle at 18% 40%, var(--sage) 0 3px, transparent 4px);
 }
 .topbar-actions, .toolbar-buttons, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.locale { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 0.92rem; }
-.locale select { width: auto; min-width: 8.5rem; }
+.lang { position: relative; }
+.lang summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.92rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.lang summary::-webkit-details-marker { display: none; }
+.lang ul {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 16px 40px rgba(60, 40, 24, 0.18);
+}
+.lang li a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.lang li a:hover { background: #f3eadb; }
+.lang li a[aria-current] { background: #f3eadb; font-weight: 600; }
+.lang summary:focus-visible, .lang a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+@media (max-width: 640px) {
+  .topbar { position: relative; }
+  .lang { position: static; }
+  .lang ul { left: 0; right: 0; }
+}
 
 .hero { padding: 36px 8px 18px; }
 .eyebrow { letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-size: 0.78rem; margin: 0 0 8px; }

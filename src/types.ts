@@ -1,4 +1,6 @@
-export type Locale = 'en' | 'ru';
+import type { Locale } from './languages';
+
+export type { Locale };
 export type TableShape = 'round' | 'rect';
 export type RuleKind = 'together' | 'apart';
 export type ViolationKind = 'together' | 'apart' | 'capacity' | 'unseated' | 'family';

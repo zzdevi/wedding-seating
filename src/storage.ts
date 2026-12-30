@@ -1,3 +1,4 @@
+import { isLocale } from './languages';
 import type { ChartState, Guest, SeatRule, Table } from './types';
 
 export const STORAGE_KEY = 'wedding-seating-chart-v1';
@@ -80,7 +81,7 @@ function isChartState(value: unknown): value is ChartState {
   return (
     chart.version === 1 &&
     typeof chart.eventName === 'string' &&
-    (chart.locale === 'en' || chart.locale === 'ru') &&
+    isLocale(chart.locale) &&
     Array.isArray(chart.guests) &&
     chart.guests.every(isGuest) &&
     Array.isArray(chart.tables) &&

@@ -1,15 +1,27 @@
 import { createId } from './ids';
+import { t } from './i18n';
 import type { ChartState, Locale, ParsedGuest, ParsedRule, RuleKind, TableShape } from './types';
 
 export function createEmptyChart(locale: Locale = 'en'): ChartState {
   return {
     version: 1,
-    eventName: locale === 'ru' ? 'Наша свадьба' : 'Our wedding',
+    eventName: t(locale, 'defaultEvent'),
     locale,
     guests: [],
     tables: [],
     rules: [],
   };
+}
+
+/** The default event name in any language, so it can follow the page until the user changes it. */
+export function isDefaultEvent(name: string): boolean {
+  return __DEFAULT_EVENTS__.includes(name);
+}
+
+/** Saved charts keep their data and take the language of the page. */
+export function adoptLocale(state: ChartState, locale: Locale): ChartState {
+  const eventName = isDefaultEvent(state.eventName) ? t(locale, 'defaultEvent') : state.eventName;
+  return { ...state, locale, eventName };
 }
 
 export function addParsedGuests(state: ChartState, parsed: ParsedGuest[], namedRules: ParsedRule[] = []): ChartState {
@@ -55,7 +67,7 @@ export function addTable(
   locale: Locale = state.locale,
 ): ChartState {
   const index = state.tables.length;
-  const fallback = locale === 'ru' ? `Стол ${index + 1}` : `Table ${index + 1}`;
+  const fallback = t(locale, 'defaultTable', { n: index + 1 });
   const base = name.trim() || fallback;
   const table = {
     id: createId('t'),

@@ -1,11 +1,12 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { addParsedGuests, createEmptyChart } from '../src/chart';
+import { isLocale } from '../src/languages';
 import { parseCsvGuests } from '../src/parse';
 import { pageTitle } from '../src/title';
 
 const html = readFileSync('index.html', 'utf8');
-const guides = readdirSync('public', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const guides = readdirSync('public', { withFileTypes: true }).filter((d) => d.isDirectory() && !isLocale(d.name)).map((d) => d.name);
 
 describe('search pages', () => {
   test('a fresh chart keeps the title from index.html', () => {
@@ -24,7 +25,9 @@ describe('search pages', () => {
       const page = readFileSync(`public/${slug}/index.html`, 'utf8');
       const url = `https://zzdevi.ru/wedding-seating/${slug}/`;
       expect(sitemap).toContain(`<loc>${url}</loc>`);
-      expect(page).toContain(`<link rel="canonical" href="${url}" />`);
+      const canonical = page.match(/<link[^>]*rel="canonical"[^>]*>/g) ?? [];
+      expect(canonical).toHaveLength(1);
+      expect(canonical[0]).toContain(`href="${url}"`);
       expect(page.match(/<h1>/g)).toHaveLength(1);
       expect(html).toContain(`%BASE_URL%${slug}/`);
       for (const [, href] of page.matchAll(/href="\.\.\/([a-z0-9-]+)\/"/g)) expect(existsSync(`public/${href}/index.html`)).toBe(true);

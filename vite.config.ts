@@ -1,4 +1,6 @@
 import { defineConfig } from 'vite';
+import { localizedPages, readMessages } from './scripts/localize.ts';
+import { LANGUAGES } from './src/languages.ts';
 
 export default defineConfig(() => {
   const base = process.env.VITE_BASE_PATH || '/';
@@ -10,7 +12,11 @@ export default defineConfig(() => {
       outDir: 'dist',
       sourcemap: false,
     },
+    define: {
+      __DEFAULT_EVENTS__: JSON.stringify(LANGUAGES.map(({ code }) => readMessages(code)?.defaultEvent).filter(Boolean)),
+    },
     plugins: [
+      localizedPages(base),
       {
         name: 'pages-not-found',
         generateBundle() {

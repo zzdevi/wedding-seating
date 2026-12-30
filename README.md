@@ -24,6 +24,17 @@ npm run build
 npm run preview
 ```
 
+## GitHub Pages
+
+The canonical site is https://zzdevi.github.io/wedding-seating/.
+To publish updates, commit the source changes, then run:
+
+```sh
+npm run deploy:pages
+```
+
+This tests and builds the app under `/wedding-seating/` and pushes the result to the `gh-pages` branch. Set `GITHUB_TOKEN_EMBER` to authenticate, or use your existing Git credentials. The default `npm run build` builds for the site root.
+
 ## Monetization
 
 Edit the URLs in `src/config.ts`. A button is rendered only when its URL is set:

@@ -221,13 +221,19 @@ input, select, textarea {
 }
 .guest-chip.compact > div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 6px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  align-items: stretch;
 }
-.guest-chip.compact .badges { margin: 0; grid-column: 1 / -1; }
-.guest-chip.compact .seat-label { margin: 0; }
-.guest-chip.compact .seat-label select { padding: 2px 4px; font-size: 0.72rem; max-width: 92px; }
+.guest-chip.compact strong { width: 100%; }
+.guest-chip.compact .badges { margin: 0; }
+.guest-chip.compact .seat-label { margin: 0; width: 100%; }
+.guest-chip.compact .seat-label select {
+  width: 100%;
+  max-width: none;
+  padding: 4px 6px;
+  font-size: 0.78rem;
+}
 .table-guests .guest-chip p { display: none; }
 .table-guests .icon-btn { min-width: 26px; min-height: 26px; padding: 2px; }
 
@@ -288,11 +294,12 @@ input, select, textarea {
   .stage-wrap, .table-card, .panel { box-shadow: none; }
   .floor {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
     min-height: auto !important;
-    overflow: visible;
+    overflow: hidden;
     break-after: page;
+    transform-origin: top left;
   }
   .print-lists { display: block; }
   .print-lists article { break-inside: avoid; margin-bottom: 16px; }

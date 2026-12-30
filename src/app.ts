@@ -23,6 +23,8 @@ export function startApp(root: HTMLElement): void {
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
+  window.addEventListener('beforeprint', fitPrintFloor);
+  window.addEventListener('afterprint', resetPrintFloor);
 }
 
 function persist(): void {
@@ -608,6 +610,30 @@ function onPointerUp(event: PointerEvent): void {
       root,
     );
   }
+}
+
+function fitPrintFloor(): void {
+  const floor = document.querySelector<HTMLElement>('[data-floor]');
+  const stage = floor?.parentElement;
+  if (!floor || !stage) return;
+  resetPrintFloor();
+  const maxHeight = 920;
+  const scale = Math.min(1, maxHeight / Math.max(floor.scrollHeight, 1));
+  if (scale < 0.999) {
+    floor.style.transform = `scale(${scale})`;
+    floor.style.width = `${100 / scale}%`;
+    stage.style.height = `${floor.scrollHeight * scale}px`;
+  }
+}
+
+function resetPrintFloor(): void {
+  const floor = document.querySelector<HTMLElement>('[data-floor]');
+  const stage = floor?.parentElement;
+  if (floor) {
+    floor.style.transform = '';
+    floor.style.width = '';
+  }
+  if (stage) stage.style.height = '';
 }
 
 function autoScroll(clientY: number): void {

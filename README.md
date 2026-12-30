@@ -44,9 +44,10 @@ Edit the URLs in `src/config.ts`. A button is rendered only when its URL is set:
 - `DONATE_URL` — live donate link (Gumroad tip product)
 - `BUY_ME_A_COFFEE_URL`
 - `GITHUB_SPONSORS_URL`
-- `GUMROAD_PRO_URL`
+- `PAYMENT_SCHEDULE_URL`: free payment schedule
+- `WEDDING_PLANNER_URL`: paid planner spreadsheet
 
-Donations are the core support channel. Pro (place cards, premium templates) is an optional add-on and is marked coming soon.
+The seating planner stays free. The other two links are separate downloads by the same maker.
 
 ## License
 

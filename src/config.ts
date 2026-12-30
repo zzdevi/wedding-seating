@@ -2,4 +2,6 @@
 export const DONATE_URL = 'https://vadimverse48.gumroad.com/l/wedding-seating-tip';
 export const BUY_ME_A_COFFEE_URL = '';
 export const GITHUB_SPONSORS_URL = '';
-export const GUMROAD_PRO_URL = '';
+/** Related downloads by the same maker, shown in the block next to the tip button. */
+export const PAYMENT_SCHEDULE_URL = 'https://vadimverse48.gumroad.com/l/free-wedding-payment-schedule';
+export const WEDDING_PLANNER_URL = 'https://vadimverse48.gumroad.com/l/wedding-planner-spreadsheet';

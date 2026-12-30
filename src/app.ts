@@ -1,6 +1,6 @@
 import { autoArrange, findViolations } from './arrange';
 import { addParsedGuests, addRule, addTable, createEmptyChart, guestName, parseCapacity, ruleProblem } from './chart';
-import { BUY_ME_A_COFFEE_URL, GITHUB_SPONSORS_URL, GUMROAD_PRO_URL, DONATE_URL } from './config';
+import { BUY_ME_A_COFFEE_URL, GITHUB_SPONSORS_URL, DONATE_URL, PAYMENT_SCHEDULE_URL, WEDDING_PLANNER_URL } from './config';
 import { t, type MessageKey } from './i18n';
 import { parseCsvGuests, parsePastedGuests } from './parse';
 import { guestMatchesQuery } from './search';
@@ -235,7 +235,10 @@ function render(root: HTMLElement): void {
       <article class="pro">
         <h2>${escapeHtml(t(locale, 'proTitle'))}</h2>
         <p>${escapeHtml(t(locale, 'proBody'))}</p>
-        ${supportLink(GUMROAD_PRO_URL, t(locale, 'proCta'))}
+        <div class="row">
+          ${supportLink(PAYMENT_SCHEDULE_URL, t(locale, 'proFree'), true)}
+          ${supportLink(WEDDING_PLANNER_URL, t(locale, 'proCta'))}
+        </div>
       </article>
     </section>
   `;

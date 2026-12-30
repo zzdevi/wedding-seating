@@ -28,7 +28,7 @@ npm run preview
 
 Edit the URLs in `src/config.ts`. A button is rendered only when its URL is set:
 
-- `KO_FI_URL` — live donate link
+- `DONATE_URL` — live donate link (Gumroad tip product)
 - `BUY_ME_A_COFFEE_URL`
 - `GITHUB_SPONSORS_URL`
 - `GUMROAD_PRO_URL`

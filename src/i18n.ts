@@ -85,7 +85,7 @@ const en = {
   donateTitle: 'Keep this planner free',
   donateBody:
     'The core seating chart is free, with no account and no paywall. If it saved you a subscription, a small donation helps keep it that way.',
-  donateKofi: 'Support on Ko-fi',
+  donateTip: 'Support / Tip',
   donateCoffee: 'Buy Me a Coffee',
   donateGithub: 'GitHub Sponsors',
   proTitle: 'Pro extras, coming soon',
@@ -213,7 +213,7 @@ const ru: Record<keyof typeof en, string> = {
   donateTitle: 'Помогите оставить план бесплатным',
   donateBody:
     'Основной план рассадки бесплатный: без аккаунта и без платной подписки. Если он сэкономил вам деньги, небольшое пожертвование поможет так и оставить.',
-  donateKofi: 'Поддержать на Ko-fi',
+  donateTip: 'Поддержать',
   donateCoffee: 'Buy Me a Coffee',
   donateGithub: 'GitHub Sponsors',
   proTitle: 'Pro — скоро',

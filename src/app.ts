@@ -1,6 +1,6 @@
 import { autoArrange, findViolations } from './arrange';
 import { addParsedGuests, addRule, addTable, createEmptyChart, guestName, parseCapacity, ruleProblem } from './chart';
-import { BUY_ME_A_COFFEE_URL, GITHUB_SPONSORS_URL, GUMROAD_PRO_URL, KO_FI_URL } from './config';
+import { BUY_ME_A_COFFEE_URL, GITHUB_SPONSORS_URL, GUMROAD_PRO_URL, DONATE_URL } from './config';
 import { t, type MessageKey } from './i18n';
 import { parseCsvGuests, parsePastedGuests } from './parse';
 import { guestMatchesQuery } from './search';
@@ -227,7 +227,7 @@ function render(root: HTMLElement): void {
         <h2>${escapeHtml(t(locale, 'donateTitle'))}</h2>
         <p>${escapeHtml(t(locale, 'donateBody'))}</p>
         <div class="row">
-          ${supportLink(KO_FI_URL, t(locale, 'donateKofi'), true)}
+          ${supportLink(DONATE_URL, t(locale, 'donateTip'), true)}
           ${supportLink(BUY_ME_A_COFFEE_URL, t(locale, 'donateCoffee'))}
           ${supportLink(GITHUB_SPONSORS_URL, t(locale, 'donateGithub'))}
         </div>

@@ -5,8 +5,14 @@ export function autoArrange(state: ChartState): ChartState {
   const tables = state.tables.map((table) => ({ ...table }));
   const remaining = new Map(tables.map((table) => [table.id, table.capacity]));
   const clusters = buildClusters(guests, state.rules).sort((a, b) => b.length - a.length);
+  const couple = clusters.find((cluster) => clusterIsCouple(cluster, guests));
+  const head = tables.find((table) => isHeadTable(table));
+  if (couple && head && (remaining.get(head.id) ?? 0) >= couple.length) {
+    seatGuests(couple, head.id, guests, remaining);
+  }
 
   for (const cluster of clusters) {
+    if (cluster === couple && couple.every((id) => guests.find((guest) => guest.id === id)?.tableId)) continue;
     placeCluster(cluster, guests, tables, remaining, state.rules);
   }
 
@@ -65,6 +71,14 @@ export function findViolations(state: ChartState): Violation[] {
   }
 
   return violations;
+}
+
+function isHeadTable(table: Table): boolean {
+  return /head|молодож/i.test(table.name);
+}
+
+function clusterIsCouple(cluster: string[], guests: Guest[]): boolean {
+  return cluster.every((id) => /^(couple|молодожёны)$/i.test(guests.find((guest) => guest.id === id)?.group.trim() ?? ''));
 }
 
 function buildClusters(guests: Guest[], rules: SeatRule[]): string[][] {

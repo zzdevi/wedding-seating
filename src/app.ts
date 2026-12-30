@@ -1,8 +1,9 @@
 import { autoArrange, findViolations } from './arrange';
-import { addParsedGuests, addRule, addTable, createEmptyChart, guestName, ruleProblem } from './chart';
+import { addParsedGuests, addRule, addTable, createEmptyChart, guestName, parseCapacity, ruleProblem } from './chart';
 import { BUY_ME_A_COFFEE_URL, GITHUB_SPONSORS_URL, GUMROAD_PRO_URL, KO_FI_URL } from './config';
 import { t, type MessageKey } from './i18n';
 import { parseCsvGuests, parsePastedGuests } from './parse';
+import { guestMatchesQuery } from './search';
 import { createSampleChart } from './sample';
 import { exportChartCsv, loadChart, parseChartJson, saveChart, serializeChart } from './storage';
 import type { ChartState, Guest, Locale, Table, Violation } from './types';
@@ -33,8 +34,9 @@ function remember(): void {
   if (undoStack.length > 40) undoStack.shift();
 }
 
-function setState(next: ChartState, root: HTMLElement, trackUndo = true): void {
+function setState(next: ChartState, root: HTMLElement, trackUndo = true, keepStatus = false): void {
   if (trackUndo) remember();
+  if (!keepStatus) status = null;
   state = next;
   persist();
   render(root);
@@ -51,7 +53,8 @@ function render(root: HTMLElement): void {
 
   const violations = findViolations(state);
   const unassignedAll = state.guests.filter((guest) => !guest.tableId);
-  const unassigned = filteredGuests(unassignedAll);
+  const unassigned = unassignedAll.filter((guest) => guestMatchesQuery(guest, query));
+  const matchCount = state.guests.filter((guest) => guestMatchesQuery(guest, query)).length;
   const chartEmpty = state.guests.length === 0 && state.tables.length === 0;
 
   root.innerHTML = `
@@ -125,6 +128,17 @@ function render(root: HTMLElement): void {
           <label class="search-label">${escapeHtml(t(locale, 'searchGuests'))}
             <input class="search" data-action="search" value="${escapeHtml(query)}" />
           </label>
+          ${
+            query.trim()
+              ? `<p class="hint">${escapeHtml(
+                  matchCount === 1
+                    ? t(locale, 'searchHitsOne')
+                    : matchCount
+                      ? t(locale, 'searchHits', { count: matchCount })
+                      : t(locale, 'emptySearch'),
+                )}</p>`
+              : ''
+          }
           <div class="guest-list" data-drop="unassigned">
             <h3>${escapeHtml(t(locale, 'unassigned'))}</h3>
             ${unassignedList(unassigned, unassignedAll, locale)}
@@ -144,11 +158,11 @@ function render(root: HTMLElement): void {
                 <option value="rect">${escapeHtml(t(locale, 'rect'))}</option>
               </select>
             </label>
-            <label>${escapeHtml(t(locale, 'capacity'))}<input name="capacity" type="number" min="1" max="20" value="8" /></label>
+            <label>${escapeHtml(t(locale, 'capacity'))}<input name="capacity" type="number" min="1" max="20" value="8" required /></label>
             <button class="btn" type="submit">${escapeHtml(t(locale, 'addTable'))}</button>
           </form>
           ${editingTableId ? tableEditor(locale) : ''}
-          <div class="floor" data-floor style="min-height:${floorHeight()}px">
+          <div class="floor" data-floor>
             ${state.tables.length ? state.tables.map((table) => tableCard(table, locale, violations)).join('') : `<p class="empty floor-empty">${escapeHtml(t(locale, 'emptyTables'))}</p>`}
           </div>
         </div>
@@ -274,6 +288,7 @@ function bind(root: HTMLElement): void {
   });
   root.querySelector<HTMLInputElement>('[data-action="search"]')?.addEventListener('input', (event) => {
     query = (event.target as HTMLInputElement).value;
+    status = null;
     const cursor = (event.target as HTMLInputElement).selectionStart ?? query.length;
     render(root);
     const input = root.querySelector<HTMLInputElement>('[data-action="search"]');
@@ -305,7 +320,7 @@ function bind(root: HTMLElement): void {
     const before = state.guests.length;
     const next = addParsedGuests(state, parsed.guests, parsed.rules);
     setImportStatus(before, next.guests.length, parsed.guests.length);
-    setState(next, root);
+    setState(next, root, true, true);
   });
 
   root.querySelector<HTMLFormElement>('[data-form="guest"]')?.addEventListener('submit', (event) => {
@@ -323,8 +338,8 @@ function bind(root: HTMLElement): void {
         notes: String(data.get('notes') ?? '').trim(),
       },
     ]);
-    status = next.guests.length === before ? { key: 'importedNone' } : null;
-    setState(next, root);
+    if (next.guests.length === before) status = { key: 'importedNone' };
+    setState(next, root, true, next.guests.length === before);
   });
 
   root.querySelector<HTMLFormElement>('[data-form="paste"]')?.addEventListener('submit', (event) => {
@@ -335,19 +350,23 @@ function bind(root: HTMLElement): void {
     const parsed = parsePastedGuests(list);
     const next = addParsedGuests(state, parsed);
     setImportStatus(before, next.guests.length, parsed.length);
-    setState(next, root);
+    setState(next, root, true, true);
   });
 
   root.querySelector<HTMLFormElement>('[data-form="table"]')?.addEventListener('submit', (event) => {
     event.preventDefault();
     const data = new FormData(event.target as HTMLFormElement);
-    const capacity = Number(data.get('capacity') ?? 8);
+    const capacity = parseCapacity(data.get('capacity'));
+    if (capacity === null) {
+      window.alert(t(state.locale, 'capacityInvalid'));
+      return;
+    }
     setState(
       addTable(
         state,
         String(data.get('name') ?? ''),
         String(data.get('shape') ?? 'round') === 'rect' ? 'rect' : 'round',
-        Number.isFinite(capacity) ? capacity : 8,
+        capacity,
         state.locale,
       ),
       root,
@@ -381,6 +400,7 @@ function bind(root: HTMLElement): void {
             group: String(data.get('group') ?? '').trim(),
             meal: String(data.get('meal') ?? '').trim(),
             notes: String(data.get('notes') ?? '').trim(),
+            tableId: String(data.get('tableId') ?? '') || null,
           }
         : guest,
     );
@@ -392,17 +412,21 @@ function bind(root: HTMLElement): void {
     event.preventDefault();
     if (!editingTableId) return;
     const data = new FormData(event.target as HTMLFormElement);
-    const capacity = Number(data.get('capacity') ?? 8);
+    const capacity = parseCapacity(data.get('capacity'));
+    if (capacity === null) {
+      window.alert(t(state.locale, 'capacityInvalid'));
+      return;
+    }
     const tables = state.tables.map((table) =>
       table.id === editingTableId
         ? {
             ...table,
             name: String(data.get('name') ?? table.name).trim() || table.name,
-            shape: String(data.get('shape')) === 'rect' ? 'rect' : 'round',
-            capacity: Math.max(1, Math.min(20, Math.round(capacity) || table.capacity)),
+            shape: String(data.get('shape')) === 'rect' ? 'rect' as const : 'round' as const,
+            capacity,
           }
         : table,
-    ) as Table[];
+    );
     editingTableId = null;
     setState({ ...state, tables }, root);
   });
@@ -595,29 +619,32 @@ function autoScroll(clientY: number): void {
 function unassignedList(visible: Guest[], all: Guest[], locale: Locale): string {
   if (state.guests.length === 0) return `<p class="empty">${escapeHtml(t(locale, 'emptyGuests'))}</p>`;
   if (all.length === 0) return `<p class="empty">${escapeHtml(t(locale, 'emptyUnassigned'))}</p>`;
-  if (visible.length === 0) return `<p class="empty">${escapeHtml(t(locale, 'emptySearch'))}</p>`;
+  if (visible.length === 0) return `<p class="empty">${escapeHtml(query.trim() ? t(locale, 'emptySearch') : t(locale, 'emptyUnassigned'))}</p>`;
   return visible.map((guest) => guestChip(guest, locale)).join('');
 }
 
 function guestChip(guest: Guest, locale: Locale, compact = false): string {
-  const meta = compact ? '' : [guest.group, guest.meal].filter(Boolean).join(' · ');
+  const match = query.trim() && guestMatchesQuery(guest, query);
   return `
-    <article class="guest-chip" data-guest-id="${guest.id}" title="${escapeHtml([guest.group, guest.meal, guest.notes].filter(Boolean).join(' · '))}">
+    <article class="guest-chip ${compact ? 'compact' : ''} ${match ? 'match' : ''}" data-guest-id="${guest.id}" title="${escapeHtml([guest.group, guest.meal, guest.notes].filter(Boolean).join(' · '))}">
       <div>
         <strong>${escapeHtml(guest.name)}</strong>
-        ${meta ? `<p>${escapeHtml(meta)}</p>` : ''}
-        ${
-          guest.tableId
-            ? ''
-            : `<label class="seat-label no-print">${escapeHtml(t(locale, 'seatAt'))}
-          <select data-action="seat-guest" data-id="${guest.id}">
+        ${guest.group && !compact ? `<p>${escapeHtml(guest.group)}</p>` : ''}
+        <div class="badges">
+          ${guest.meal ? `<span class="badge meal" title="${escapeHtml(t(locale, 'mealBadge'))}">${escapeHtml(guest.meal)}</span>` : ''}
+          ${guest.notes ? `<span class="badge note" title="${escapeHtml(guest.notes)}">${escapeHtml(guest.notes)}</span>` : ''}
+        </div>
+        <label class="seat-label no-print ${compact ? 'compact' : ''}">${compact ? '' : escapeHtml(t(locale, 'seatAt'))}
+          <select data-action="seat-guest" data-id="${guest.id}" aria-label="${escapeHtml(t(locale, 'seatAt'))}">
             <option value="">${escapeHtml(t(locale, 'unseat'))}</option>
             ${state.tables
-              .map((table) => `<option value="${table.id}">${escapeHtml(table.name)}</option>`)
+              .map(
+                (table) =>
+                  `<option value="${table.id}" ${guest.tableId === table.id ? 'selected' : ''}>${escapeHtml(table.name)}</option>`,
+              )
               .join('')}
           </select>
-        </label>`
-        }
+        </label>
       </div>
       <div class="chip-actions no-print">
         <button type="button" class="icon-btn" data-action="edit-guest" data-id="${guest.id}" aria-label="${escapeHtml(t(locale, 'edit'))}">✎</button>
@@ -636,6 +663,17 @@ function guestEditor(locale: Locale): string {
       <label>${escapeHtml(t(locale, 'group'))}<input name="group" value="${escapeHtml(guest.group)}" /></label>
       <label>${escapeHtml(t(locale, 'meal'))}<input name="meal" value="${escapeHtml(guest.meal)}" /></label>
       <label>${escapeHtml(t(locale, 'notes'))}<input name="notes" value="${escapeHtml(guest.notes)}" /></label>
+      <label>${escapeHtml(t(locale, 'seatAt'))}
+        <select name="tableId">
+          <option value="">${escapeHtml(t(locale, 'unseat'))}</option>
+          ${state.tables
+            .map(
+              (table) =>
+                `<option value="${table.id}" ${guest.tableId === table.id ? 'selected' : ''}>${escapeHtml(table.name)}</option>`,
+            )
+            .join('')}
+        </select>
+      </label>
       <div class="row">
         <button class="btn primary" type="submit">${escapeHtml(t(locale, 'save'))}</button>
         <button class="btn" type="button" data-action="cancel-edit">${escapeHtml(t(locale, 'cancel'))}</button>
@@ -657,7 +695,7 @@ function tableEditor(locale: Locale): string {
           <option value="rect" ${table.shape === 'rect' ? 'selected' : ''}>${escapeHtml(t(locale, 'rect'))}</option>
         </select>
       </label>
-      <label>${escapeHtml(t(locale, 'capacity'))}<input name="capacity" type="number" min="1" max="20" value="${table.capacity}" /></label>
+      <label>${escapeHtml(t(locale, 'capacity'))}<input name="capacity" type="number" min="1" max="20" value="${table.capacity}" required /></label>
       <div class="row">
         <button class="btn primary" type="submit">${escapeHtml(t(locale, 'save'))}</button>
         <button class="btn" type="button" data-action="cancel-table-edit">${escapeHtml(t(locale, 'cancel'))}</button>
@@ -671,7 +709,7 @@ function tableCard(table: Table, locale: Locale, violations: Violation[]): strin
   const over = seated.length > table.capacity || violations.some((item) => item.kind === 'capacity' && item.tableId === table.id);
   const apart = violations.some((item) => item.kind === 'apart' && item.tableId === table.id);
   return `
-    <article class="table-card ${table.shape} ${over || apart ? 'warn' : ''}" data-table-id="${table.id}" data-drop-table="${table.id}" style="left:${table.x}%;top:${table.y}%">
+    <article class="table-card ${table.shape} ${over || apart ? 'warn' : ''}" data-table-id="${table.id}" data-drop-table="${table.id}">
       <header data-table-handle>
         <div>
           <strong>${escapeHtml(table.name)}</strong>
@@ -734,24 +772,6 @@ function describeViolation(violation: Violation, locale: Locale): string {
   return violation.guestIds.length === 1
     ? t(locale, 'violationUnseatedOne')
     : t(locale, 'violationUnseated', { count: violation.guestIds.length });
-}
-
-function filteredGuests(guests: Guest[]): Guest[] {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return guests;
-  return guests.filter((guest) =>
-    [guest.name, guest.group, guest.meal, guest.notes].some((value) => value.toLowerCase().includes(needle)),
-  );
-}
-
-function floorHeight(): number {
-  const rows = Math.ceil(Math.max(state.tables.length, 1) / 2);
-  const tallest = Math.max(
-    1,
-    ...state.tables.map((table) => state.guests.filter((guest) => guest.tableId === table.id).length),
-  );
-  const card = 110 + tallest * 74;
-  return Math.max(760, 40 + rows * (card + 28));
 }
 
 function setImportStatus(before: number, after: number, attempted: number): void {

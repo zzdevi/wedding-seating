@@ -116,6 +116,25 @@ describe('autoArrange', () => {
     expect(ada?.tableId).not.toBe(alan?.tableId);
   });
 
+  test('seats the couple at the head table', () => {
+    const state = chart({
+      guests: [
+        guest({ id: 'c1', name: 'Maya Chen', group: 'Couple' }),
+        guest({ id: 'c2', name: 'Jordan Lee', group: 'Couple' }),
+        guest({ id: 'a', name: 'Ann', group: 'Lee' }),
+        guest({ id: 'b', name: 'Ben', group: 'Lee' }),
+        guest({ id: 'd', name: 'Dee', group: 'Lee' }),
+      ],
+      tables: [
+        table({ id: 't_head', name: 'Head table', shape: 'rect', capacity: 8 }),
+        table({ id: 't_garden', name: 'Garden', capacity: 8 }),
+      ],
+    });
+    const next = autoArrange(state);
+    expect(next.guests.find((guest) => guest.id === 'c1')?.tableId).toBe('t_head');
+    expect(next.guests.find((guest) => guest.id === 'c2')?.tableId).toBe('t_head');
+  });
+
   test('leaves extra guests unseated when there are no tables', () => {
     const state = chart({
       guests: [guest({ id: 'a', name: 'Ada' }), guest({ id: 'b', name: 'Alan' })],

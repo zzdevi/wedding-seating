@@ -92,6 +92,13 @@ export function ruleProblem(
   return null;
 }
 
+export function parseCapacity(value: unknown): number | null {
+  if (value === '' || value === null || value === undefined) return null;
+  const numeric = typeof value === 'number' ? value : Number(String(value).trim());
+  if (!Number.isInteger(numeric) || numeric < 1 || numeric > 20) return null;
+  return numeric;
+}
+
 export function guestName(state: ChartState, id: string): string {
   return state.guests.find((guest) => guest.id === id)?.name ?? id;
 }

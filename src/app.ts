@@ -4,6 +4,7 @@ import { BUY_ME_A_COFFEE_URL, GITHUB_SPONSORS_URL, DONATE_URL, PAYMENT_SCHEDULE_
 import { t, type MessageKey } from './i18n';
 import { parseCsvGuests, parsePastedGuests } from './parse';
 import { guestMatchesQuery } from './search';
+import { pageTitle } from './title';
 import { createSampleChart } from './sample';
 import { exportChartCsv, loadChart, parseChartJson, saveChart, serializeChart } from './storage';
 import type { ChartState, Guest, Locale, Table, Violation } from './types';
@@ -47,10 +48,7 @@ function setState(next: ChartState, root: HTMLElement, trackUndo = true, keepSta
 function render(root: HTMLElement): void {
   const locale = state.locale;
   document.documentElement.lang = locale;
-  document.title =
-    locale === 'ru'
-      ? `${t(locale, 'appName')} | ${state.eventName}`
-      : `Free Wedding Seating Chart Planner | ${state.eventName}`;
+  document.title = pageTitle(locale, state.eventName);
   applyStaticCopy(locale);
 
   const violations = findViolations(state);

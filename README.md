@@ -26,7 +26,7 @@ npm run preview
 
 ## GitHub Pages
 
-The canonical site is https://zzdevi.github.io/wedding-seating/.
+The canonical site is https://zzdevi.ru/wedding-seating/. The GitHub Pages copy points to that canonical URL.
 To publish updates, commit the source changes, then run:
 
 ```sh

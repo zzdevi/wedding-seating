@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zzdevi.github.io/wedding-seating/sitemap.xml
+Sitemap: https://zzdevi.ru/wedding-seating/sitemap.xml

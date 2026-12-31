@@ -14,8 +14,7 @@
     "deploy:pages": "node scripts/deploy-pages.mjs"
   },
   "dependencies": {
-    "@fontsource/fraunces": "^6.0.2",
-    "@fontsource/outfit": "^6.0.0"
+    "@fontsource/onest": "^6.0.2"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

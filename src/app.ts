@@ -78,7 +78,7 @@ function render(root: HTMLElement): void {
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
-          <strong>${escapeHtml(t(locale, 'appName'))}</strong>
+          <a class="brand-home" href="${locale === 'ru' ? '/' : `/${locale}/`}">zzdevi</a>
           <p>${escapeHtml(t(locale, 'privacy'))}</p>
         </div>
       </div>
@@ -88,21 +88,23 @@ function render(root: HTMLElement): void {
       </div>
     </header>
 
+    <main class="tool-page">
     <section class="hero no-print">
       <p class="eyebrow">${escapeHtml(t(locale, 'saved'))}</p>
       <h1>${escapeHtml(t(locale, 'appName'))}</h1>
       <p class="lede">${escapeHtml(t(locale, 'tagline'))}</p>
+      <a class="btn hero-start" href="#planner">${escapeHtml(t(locale, 'appName'))} ↓</a>
       ${chartEmpty ? `<p class="first-run">${escapeHtml(t(locale, 'firstRun'))}</p>` : ''}
     </section>
 
-    <main class="planner" id="planner">
+    <div class="planner" id="planner" tabindex="-1">
       <div class="toolbar no-print">
         <label class="event-name">
           <span>${escapeHtml(t(locale, 'eventName'))}</span>
           <input data-action="event-name" value="${escapeHtml(state.eventName)}" />
         </label>
         <div class="toolbar-buttons">
-          <button type="button" class="btn ${state.guests.length ? 'primary' : ''}" data-action="auto">${escapeHtml(t(locale, 'autoArrange'))}</button>
+          <button type="button" class="btn ${state.guests.length ? 'primary' : ''}" data-action="auto" ${state.guests.length && state.tables.length ? '' : 'disabled'}>${escapeHtml(t(locale, 'autoArrange'))}</button>
           <button type="button" class="btn ${state.guests.length ? '' : 'primary'}" data-action="sample">${escapeHtml(t(locale, 'loadSample'))}</button>
           <button type="button" class="btn" data-action="undo" ${undoStack.length ? '' : 'disabled'}>${escapeHtml(t(locale, 'undo'))}</button>
           <button type="button" class="btn" data-action="export-json">${escapeHtml(t(locale, 'exportJson'))}</button>
@@ -115,8 +117,8 @@ function render(root: HTMLElement): void {
       </div>
 
       <div class="workspace">
-        <aside class="panel no-print">
-          <h2>${escapeHtml(t(locale, 'guests'))}</h2>
+        <aside class="panel no-print" aria-labelledby="panel-guests">
+          <h2 id="panel-guests">${escapeHtml(t(locale, 'guests'))}</h2>
           ${editingGuestId ? guestEditor(locale) : ''}
           <form class="stack" data-form="guest">
             <label>${escapeHtml(t(locale, 'guestName'))}<input name="name" required autocomplete="name" /></label>
@@ -177,8 +179,8 @@ function render(root: HTMLElement): void {
           </div>
         </div>
 
-        <aside class="panel no-print">
-          <h2>${escapeHtml(t(locale, 'rules'))}</h2>
+        <aside class="panel no-print" aria-labelledby="panel-rules">
+          <h2 id="panel-rules">${escapeHtml(t(locale, 'rules'))}</h2>
           <form class="stack" data-form="rule">
             <label>${escapeHtml(t(locale, 'rules'))}
               <select name="kind">
@@ -215,7 +217,7 @@ function render(root: HTMLElement): void {
           </ul>
         </aside>
       </div>
-    </main>
+    </div>
 
     <section class="print-lists">
       <h2>${escapeHtml(state.eventName)} — ${escapeHtml(t(locale, 'tableLists'))}</h2>
@@ -249,6 +251,7 @@ function render(root: HTMLElement): void {
         </div>
       </article>
     </section>
+    </main>
   `;
 
   bind(root);

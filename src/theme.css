@@ -74,3 +74,11 @@
   .panel .search-label { display: block; margin-top: 18px; }
   .panel .hint { margin-top: 8px; }
 }
+
+.brand-home{color:inherit;font:400 1.45rem/1 var(--serif);text-decoration:none}
+.hero-start{display:inline-flex;margin-top:18px;text-decoration:none;background:#fff;color:#211812}
+.table-wrap:focus-visible{outline:2px solid #245979;outline-offset:3px}
+@media(max-width:760px){
+ .hero{min-height:0;padding:44px 20px 28px}
+ .hero h1{font-size:clamp(2rem,8vw,3.2rem)}
+}

@@ -1,3 +1,7 @@
+import '@fontsource/prata/latin-400.css';
+import '@fontsource/prata/cyrillic-400.css';
+import '@fontsource/playfair-display/latin-ext-400.css';
+import '@fontsource/playfair-display/latin-400.css';
 import '@fontsource/geist/latin-400.css';
 import '@fontsource/geist/latin-500.css';
 import '@fontsource/geist/latin-600.css';

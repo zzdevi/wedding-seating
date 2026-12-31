@@ -15,6 +15,8 @@
   },
   "devDependencies": {
     "@fontsource/geist": "^6.0.2",
+    "@fontsource/playfair-display": "^6.0.2",
+    "@fontsource/prata": "^6.0.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

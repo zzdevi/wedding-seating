@@ -69,4 +69,8 @@
   .hero h1, .card h2, .products-head h2, .landing-copy h2, .panel h2, .stage-wrap h2 { font-family: var(--serif); font-weight: 400; }
   .howto, .formulas, .formula-item, .faq article { background: none !important; border-radius: 0 !important; }
   .landing-copy { width: auto; margin-left: auto; margin-right: auto; }
+  .skip { position: absolute; left: 14px; top: -80px; z-index: 60; background: #17110d; color: #fff; padding: 12px 18px; border-radius: 3px; text-decoration: none; }
+  .skip:focus { top: 14px; }
+  .panel .search-label { display: block; margin-top: 18px; }
+  .panel .hint { margin-top: 8px; }
 }

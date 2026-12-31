@@ -145,5 +145,6 @@
  "mealHalal": "halal",
  "noteNuts": "allergie aux fruits à coque",
  "noteGluten": "sans gluten",
- "noteKids": "menu enfant"
+ "noteKids": "menu enfant",
+ "skip": "Aller au contenu"
 }

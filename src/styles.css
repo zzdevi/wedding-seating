@@ -11,8 +11,8 @@
   --warn: #9a3412;
   --ok: #2f6b4f;
   --shadow: 0 10px 30px rgba(70, 48, 28, 0.08);
-  --display: Onest, "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", system-ui, sans-serif;
-  --body: Onest, "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --display: Geist, "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --body: Geist, "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }

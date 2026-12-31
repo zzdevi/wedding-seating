@@ -102,8 +102,8 @@ function render(root: HTMLElement): void {
           <input data-action="event-name" value="${escapeHtml(state.eventName)}" />
         </label>
         <div class="toolbar-buttons">
-          <button type="button" class="btn primary" data-action="auto">${escapeHtml(t(locale, 'autoArrange'))}</button>
-          <button type="button" class="btn" data-action="sample">${escapeHtml(t(locale, 'loadSample'))}</button>
+          <button type="button" class="btn ${state.guests.length ? 'primary' : ''}" data-action="auto">${escapeHtml(t(locale, 'autoArrange'))}</button>
+          <button type="button" class="btn ${state.guests.length ? '' : 'primary'}" data-action="sample">${escapeHtml(t(locale, 'loadSample'))}</button>
           <button type="button" class="btn" data-action="undo" ${undoStack.length ? '' : 'disabled'}>${escapeHtml(t(locale, 'undo'))}</button>
           <button type="button" class="btn" data-action="export-json">${escapeHtml(t(locale, 'exportJson'))}</button>
           <label class="btn file-btn">${escapeHtml(t(locale, 'importJson'))}<input type="file" accept="application/json,.json" data-action="import-json" hidden /></label>

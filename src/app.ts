@@ -247,7 +247,7 @@ function render(root: HTMLElement): void {
         <p>${escapeHtml(t(locale, 'proBody'))}</p>
         <div class="row">
           ${supportLink(PAYMENT_SCHEDULE_URL, t(locale, 'proFree'), true)}
-          ${supportLink(WEDDING_PLANNER_URL, t(locale, 'proCta'))}
+          ${supportLink(WEDDING_PLANNER_URL + (locale === 'ru' ? '' : `${locale}/`), t(locale, 'proCta'))}
         </div>
       </article>
     </section>

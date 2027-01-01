@@ -93,7 +93,7 @@ function render(root: HTMLElement): void {
       <p class="eyebrow">${escapeHtml(t(locale, 'saved'))}</p>
       <h1>${escapeHtml(t(locale, 'appName'))}</h1>
       <p class="lede">${escapeHtml(t(locale, 'tagline'))}</p>
-      <a class="btn hero-start" href="#planner">${escapeHtml(t(locale, 'appName'))} ↓</a>
+      <a class="btn hero-start" href="#planner">${escapeHtml(t(locale, 'heroStart'))}</a>
       ${chartEmpty ? `<p class="first-run">${escapeHtml(t(locale, 'firstRun'))}</p>` : ''}
     </section>
 

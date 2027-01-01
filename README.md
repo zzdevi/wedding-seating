@@ -4,6 +4,10 @@
 
 Free wedding seating chart planner that runs in the browser. No account, no backend, guest data stays in `localStorage`.
 
+**[Open the planner](https://zzdevi.ru/wedding-seating/)**
+
+![Wedding seating chart planner](https://zzdevi.ru/wedding-seating/og.jpg)
+
 ## Features
 
 - Add guests by hand, paste a list, or import CSV
@@ -48,17 +52,17 @@ npm run deploy:pages
 
 This tests and builds the app under `/wedding-seating/` and pushes the result to the `gh-pages` branch. Set `GITHUB_TOKEN_EMBER` to authenticate, or use your existing Git credentials. The default `npm run build` builds for the site root.
 
-## Monetization
+## More for your wedding
 
-Edit the URLs in `src/config.ts`. A button is rendered only when its URL is set:
+- [Wedding table calculator](https://zzdevi.ru/wedding-table-calculator/): how many tables you need (free)
+- [Vendor payment schedule](https://vadimverse48.gumroad.com/l/free-wedding-payment-schedule): spreadsheet (free)
+- [Wedding planner spreadsheet](https://zzdevi.ru/wedding-planner-spreadsheet/en/): budget, RSVPs, meal counts and vendors (paid)
 
-- `DONATE_URL` — live donate link (Gumroad tip product)
-- `BUY_ME_A_COFFEE_URL`
-- `GITHUB_SPONSORS_URL`
-- `PAYMENT_SCHEDULE_URL`: free payment schedule
-- `WEDDING_PLANNER_URL`: paid planner spreadsheet
+The seating planner is free and does not need any of them.
 
-The seating planner stays free. The other two links are separate downloads by the same maker.
+## Support links
+
+The tip and download links are in `src/config.ts`. Leave a URL empty to hide its button.
 
 ## License
 

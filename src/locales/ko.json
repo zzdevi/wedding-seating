@@ -1,5 +1,6 @@
 {
  "appName": "결혼식 좌석 배치도",
+ "heroStart": "좌석 배치 시작",
  "tagline": "데이터가 브라우저에만 남는 무료 좌석 배치도 도구입니다.",
  "language": "언어",
  "eventName": "행사 이름",
